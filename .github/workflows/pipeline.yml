@@ -1,0 +1,58 @@
+name: CI Pipeline
+
+# Action sur laquelle la pipeline se déclenchera, dans notre cas ça sera à chaque push
+on: [ push ]
+
+
+jobs:
+  build:
+    # Ici nous avons une machine ubuntu neuve où seront exécutées tous les tests, à chaque push une nouvelle machine
+    runs-on: ubuntu-latest
+    # Les étapes qui seront exécutées dans la machine
+    steps:  
+      # Copie le code du dépôt sur la machine
+      - uses: actions/checkout@v4
+
+      # Installation de python 3.14
+      # uses permet d'appeler des actions déjà existantes pour faire certaines tâches
+      # with passe des paramètres à cette action pour préciser des choses, la version dans notre cas
+      - name: Installation de python 
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # run lance une commande shell dans le terminal de la machine dans laquelle nous sommes
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      # Ici on vérifie la version de python pour s'assurer que : actions/setup-python@v5 a bien marché
+      - name: Vérifier la version de python
+        run: python --version
+
+      - name: Lancer --help
+        run: python logwatch.py --help
+
+      # Le | apres run: permet d'écrire plusieurs lignes 
+      - name: Tester incident.log
+        run: |
+          code=0; python logwatch.py data/incident.log --format json --output report.json || code=$?
+          test "$code" -eq 1
+          grep -q "20/Nov/2026:02:07" report.json
+
+      - name: Tester calme.log
+        run: |
+          code=0; python logwatch.py data/calme.log || code=$?
+          test "$code" -eq 0
+
+      - name: Fichier absent 
+        run: |
+          code=0; python logwatch.py data/inexistant.log || code=$?
+          test "$code" -eq 2
+
+      - name: Création de l'artefact
+        uses: actions/upload-artifact@v4
+        if: always() # Crée l'artefact même si une étape a échouée
+        with:
+          name: rapport # Nom de l'artefact
+          path: report.json
+      
