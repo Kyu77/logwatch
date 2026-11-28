@@ -54,6 +54,7 @@ fichier sans conflit git, et `logwatch.py` relie le tout :
 | `logstats.py` | `compute_stats` | indicateurs, agrégation par minute, pics | Hugo |
 | `report.py` | `get_exit_code`, `build_report`, `to_text`, `write_report` | rapport JSON / texte, code 0 ou 1 | Hugo |
 | `webhook.py` | `send_alert` | alerte par webhook, seulement avec `--alert` et s'il y a un pic | Christopher |
+| `.github/workflows/pipeline.yml`| aucune | fait les tests à chaque push | Christopher
 | `logwatch.py` | `main` | relie les fichiers, code 2 en cas d'erreur | Hugo |
 
 ## 3. Format d'entrée
