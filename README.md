@@ -30,18 +30,49 @@ pip install -r requirements.txt
 | `logstats.py` | calcule les indicateurs et détecte les pics |
 | `report.py` | produit le rapport JSON ou texte et le code de sortie |
 | `webhook.py` | envoie l'alerte à l'astreinte par webhook (uniquement avec `--alert` et s'il y a un pic) |
-| `logwatch.py` | point d'entrée : relie les fichiers (en cours) |
+| `logwatch.py` | point d'entrée : relie tous les fichiers (`main()`) |
 
-## Utilisation (cible)
+## Utilisation
 
 ```bash
-python logwatch.py data/incident.log --config config.example.json --top 10 --format json --output reports/incident.json
+python logwatch.py --help
+python logwatch.py data/incident.log --top 3
+python logwatch.py data/incident.log --config config.example.json --format json --output reports/incident.json
+```
 
+Exemple de sortie (`python logwatch.py data/incident.log --top 3`) :
+
+```
+logwatch - data/incident.log
+Lignes valides : 8435
+Lignes invalides : 19
+Taux 5xx : 0.015
+Taux 4xx : 0.0
+Latence moyenne : 0.401 s
+Latence p95 : 0.289 s
+Latence max : 29.771 s
+Top IP :
+  192.0.2.1 : 1864
+  198.51.100.3 : 256
+  198.51.100.4 : 253
+Top routes :
+  /api/orders : 2293
+  /produits : 2283
+  / : 1550
+Pics :
+  20/Nov/2026:02:07 : taux 5xx 0.336
+Code de sortie : 1
+```
+
+Rapport JSON d'exemple produit sur les données de test :
+[reports/exemple_incident.json](reports/exemple_incident.json).
+
+Avec l'alerte (serveur simulé du fil rouge) :
+
+```bash
 export LOGWATCH_WEBHOOK_URL="http://127.0.0.1:8000/webhook"
 python logwatch.py data/incident.log --alert
 ```
-
-_Exemple de sortie : à ajouter quand `logwatch.py` sera terminé._
 
 Pour régénérer les données de test :
 
@@ -58,9 +89,9 @@ Copier `config.example.json` en `logwatch.json` pour l'utiliser par défaut
 
 | Variable | Rôle |
 |---|---|
-| `LOGWATCH_WEBHOOK_URL` | URL du webhook d'alerte (obligatoire avec `--alert`, jamais commitée) | Elle est créée directement depuis le terminal bash
+| `LOGWATCH_WEBHOOK_URL` | URL du webhook d'alerte (obligatoire avec `--alert`, jamais commitée) |
 
-Définir la variable avant de lancer l'outil (valable pour le terminal en cours) :
+Elle se définit directement dans le terminal, avant de lancer l'outil (valable pour le terminal en cours) :
 
 ```bash
 export LOGWATCH_WEBHOOK_URL="https://..."          # Linux / macOS
@@ -83,7 +114,8 @@ $env:LOGWATCH_WEBHOOK_URL = "https://..."          # PowerShell
 | Générateur et données de test (`generate_logs.py`) | Regex et parsing des lignes (`logparser.py`) |
 | Calcul des indicateurs et des pics (`logstats.py`) | Config JSON, validation, CLI argparse, logging (`config_cli.py`) |
 | Rapport JSON/texte et codes de sortie (`report.py`) | Webhook pour l'envoi d'alerte à l'astreinte (`webhook.py`) |
-| _à répartir : `main()`, pipeline CI, extension « incidents »_ | |
+| Point d'entrée `main()` (`logwatch.py`) | |
+| _à répartir : pipeline CI, extension « incidents »_ | |
 
 Ensemble : README, `docs/conception.md`, revue croisée du code, préparation de la soutenance.
 

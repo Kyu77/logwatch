@@ -1,0 +1,102 @@
+{
+  "tool": "logwatch",
+  "source": "data/incident.log",
+  "lines": {
+    "valid": 8435,
+    "invalid": 19,
+    "invalid_samples": [
+      "",
+      "203.0.113.9 - - [20/Nov/2026:01:36:00 +0",
+      "garbage line without structure",
+      "192.0.2.6 - - [20/Nov/2026:01:42:02 +0100] \"GET /produits HTTP/1.1\" 200 44577 \"https://lagrange-cuisine.example/\" \"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1.15\"",
+      ""
+    ]
+  },
+  "summary": {
+    "requests": 8435,
+    "rate_5xx": 0.015,
+    "rate_4xx": 0.0,
+    "latency_s": {
+      "mean": 0.401,
+      "p95": 0.289,
+      "max": 29.771
+    }
+  },
+  "top_ips": [
+    {
+      "ip": "192.0.2.1",
+      "requests": 1864
+    },
+    {
+      "ip": "198.51.100.3",
+      "requests": 256
+    },
+    {
+      "ip": "198.51.100.4",
+      "requests": 253
+    },
+    {
+      "ip": "192.0.2.10",
+      "requests": 249
+    },
+    {
+      "ip": "198.51.100.6",
+      "requests": 246
+    },
+    {
+      "ip": "203.0.113.6",
+      "requests": 242
+    },
+    {
+      "ip": "192.0.2.3",
+      "requests": 240
+    },
+    {
+      "ip": "198.51.100.5",
+      "requests": 239
+    },
+    {
+      "ip": "203.0.113.5",
+      "requests": 238
+    },
+    {
+      "ip": "203.0.113.1",
+      "requests": 236
+    }
+  ],
+  "top_paths": [
+    {
+      "path": "/api/orders",
+      "requests": 2293
+    },
+    {
+      "path": "/produits",
+      "requests": 2283
+    },
+    {
+      "path": "/",
+      "requests": 1550
+    },
+    {
+      "path": "/static/app.js",
+      "requests": 787
+    },
+    {
+      "path": "/panier",
+      "requests": 780
+    },
+    {
+      "path": "/api/payment",
+      "requests": 742
+    }
+  ],
+  "peaks": [
+    {
+      "minute": "20/Nov/2026:02:07",
+      "requests": 143,
+      "rate_5xx": 0.336
+    }
+  ],
+  "alert_sent": false,
+  "exit_code": 1
+}

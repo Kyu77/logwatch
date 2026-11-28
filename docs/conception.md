@@ -40,7 +40,7 @@ fichier sans conflit git, et `logwatch.py` relie le tout :
          report.get_exit_code()         0 aucun pic / 1 au moins un pic
                      │
                      ▼  (si --alert ET au moins un pic)
-         send_alert()                   POST vers LOGWATCH_WEBHOOK_URL
+         webhook.send_alert()           POST vers LOGWATCH_WEBHOOK_URL
                      │
                      ▼
          report.build_report() + write_report()   JSON ou texte, fichier ou stdout
@@ -53,7 +53,8 @@ fichier sans conflit git, et `logwatch.py` relie le tout :
 | `config_cli.py` | `parse_args`, `load_config`, `merge_config`, `setup_logging` | CLI, config JSON validée, priorité, logging | Christopher |
 | `logstats.py` | `compute_stats` | indicateurs, agrégation par minute, pics | Hugo |
 | `report.py` | `get_exit_code`, `build_report`, `to_text`, `write_report` | rapport JSON / texte, code 0 ou 1 | Hugo |
-| `logwatch.py` | `main`, `send_alert` | relie les fichiers, webhook, code 2 en cas d'erreur | à faire |
+| `webhook.py` | `send_alert` | alerte par webhook, seulement avec `--alert` et s'il y a un pic | Christopher |
+| `logwatch.py` | `main` | relie les fichiers, code 2 en cas d'erreur | Hugo |
 
 ## 3. Format d'entrée
 
