@@ -97,6 +97,13 @@
       "rate_5xx": 0.336
     }
   ],
+  "incidents": [
+    {
+      "from": "20/Nov/2026:02:07",
+      "to": "20/Nov/2026:02:07",
+      "max_rate_5xx": 0.336
+    }
+  ],
   "alert_sent": false,
   "exit_code": 1
 }

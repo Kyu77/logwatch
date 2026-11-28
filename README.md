@@ -119,6 +119,11 @@ $env:LOGWATCH_WEBHOOK_URL = "https://..."          # PowerShell
 
 Ensemble : README, `docs/conception.md`, revue croisée du code, préparation de la soutenance.
 
+## Extensions
+
+- **Incidents** : les minutes en pic qui se suivent sont regroupées en un incident
+  (`from`, `to`, `max_rate_5xx`), dans la clé `incidents` du rapport.
+
 ## Limites
 
 - Un seul format de log : nginx combined suivi de `$request_time`.

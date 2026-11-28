@@ -1,4 +1,29 @@
 from collections import Counter
+from datetime import datetime, timedelta
+
+
+# Transforme "20/Nov/2026:02:07" en vraie date pour pouvoir faire des calculs
+def to_datetime(minute):
+    return datetime.strptime(minute, "%d/%b/%Y:%H:%M")
+
+
+# Extension 1 : regroupe les minutes en pic qui se suivent en un seul incident
+# ex : pics à 02:07, 02:08, 02:09 et 02:30 -> 2 incidents (02:07 à 02:09) et (02:30 à 02:30)
+def merge_incidents(peaks):
+    incidents = []
+    for peak in peaks:
+        if len(incidents) > 0:
+            last = incidents[-1]
+            ecart = to_datetime(peak["minute"]) - to_datetime(last["to"])
+            # La minute suit directement le dernier incident : on l'agrandit
+            if ecart == timedelta(minutes=1):
+                last["to"] = peak["minute"]
+                if peak["rate_5xx"] > last["max_rate_5xx"]:
+                    last["max_rate_5xx"] = peak["rate_5xx"]
+                continue
+        # Sinon on commence un nouvel incident
+        incidents.append({"from": peak["minute"], "to": peak["minute"], "max_rate_5xx": peak["rate_5xx"]})
+    return incidents
 
 
 # Calcule les indicateurs à partir des requêtes données par read_logs()
@@ -65,4 +90,5 @@ def compute_stats(entries, threshold_5xx, min_requests, top_n):
         "top_ips": top_ips,
         "top_paths": top_paths,
         "peaks": peaks,
+        "incidents": merge_incidents(peaks),
     }

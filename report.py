@@ -22,6 +22,7 @@ def build_report(source, parse_stats, stats, alert_sent, exit_code):
         "top_ips": stats["top_ips"],
         "top_paths": stats["top_paths"],
         "peaks": stats["peaks"],
+        "incidents": stats["incidents"],
         "alert_sent": alert_sent,
         "exit_code": exit_code,
     }
@@ -52,6 +53,13 @@ def to_text(report):
         text += "  aucun\n"
     for peak in report["peaks"]:
         text += "  " + peak["minute"] + " : taux 5xx " + str(peak["rate_5xx"]) + "\n"
+
+    text += "Incidents :\n"
+    if len(report["incidents"]) == 0:
+        text += "  aucun\n"
+    for incident in report["incidents"]:
+        text += "  de " + incident["from"] + " à " + incident["to"]
+        text += " : taux 5xx max " + str(incident["max_rate_5xx"]) + "\n"
 
     text += "Code de sortie : " + str(report["exit_code"])
     return text
