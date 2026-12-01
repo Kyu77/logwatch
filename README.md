@@ -30,7 +30,7 @@ pip install -r requirements.txt
 | `logstats.py` | calcule les indicateurs et détecte les pics |
 | `report.py` | produit le rapport JSON ou texte et le code de sortie |
 | `webhook.py` | envoie l'alerte à l'astreinte par webhook (uniquement avec `--alert` et s'il y a un pic) |
-| `.github/workflows/pipeline.yml` | pipeline CI : fait les tests à chaque push
+| `.github/workflows/pipeline.yml` | pipeline CI : fait les tests à chaque push |
 | `logwatch.py` | point d'entrée : relie tous les fichiers (`main()`) |
 
 ## Utilisation
@@ -115,9 +115,8 @@ $env:LOGWATCH_WEBHOOK_URL = "https://..."          # PowerShell
 | Générateur et données de test (`generate_logs.py`) | Regex et parsing des lignes (`logparser.py`) |
 | Calcul des indicateurs et des pics (`logstats.py`) | Config JSON, validation, CLI argparse, logging (`config_cli.py`) |
 | Rapport JSON/texte et codes de sortie (`report.py`) | Webhook pour l'envoi d'alerte à l'astreinte (`webhook.py`) |
-| Point d'entrée `main()` (`logwatch.py`) | |
-| Pipeline CI pour faire tous les tests demandés à chaque push (`.github/workflows/pipeline.yml)
-| _à répartir : extension « incidents »_ | |
+| Point d'entrée `main()` (`logwatch.py`) | Pipeline CI à chaque push (`.github/workflows/pipeline.yml`) |
+| Extension 1 : incidents (`logstats.py`, `report.py`) | |
 
 Ensemble : README, `docs/conception.md`, revue croisée du code, préparation de la soutenance.
 
