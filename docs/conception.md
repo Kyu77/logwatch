@@ -1,7 +1,5 @@
 # logwatch — Document de conception
 
-_Version 2 — 25/11/2026 : alignée sur le code des étapes 2 à 6. Sera mise à jour avec la version finale avant le rendu._
-
 ## 1. Objectif
 
 `logwatch` lit un fichier de log nginx (format *combined* suivi de `$request_time`),
@@ -50,9 +48,9 @@ fichier sans conflit git, et `logwatch.py` relie le tout :
 |---|---|---|---|
 | `generate_logs.py` | `generate` | fabrique `data/incident.log` et `data/calme.log` | Hugo |
 | `logparser.py` | `read_logs`, `new_stats` | regex, lecture ligne à ligne, lignes invalides, `exclude_paths` | Christopher |
-| `config_cli.py` | `parse_args`, `load_config`, `merge_config`, `setup_logging` | CLI, config JSON validée, priorité, logging | Christopher |
-| `logstats.py` | `compute_stats` | indicateurs, agrégation par minute, pics | Hugo |
-| `report.py` | `get_exit_code`, `build_report`, `to_text`, `write_report` | rapport JSON / texte, code 0 ou 1 | Hugo |
+| `config_cli.py` | `parse_args`, `load_config`, `validate_config`, `merge_config`, `setup_logging` | CLI, config JSON validée, priorité, logging | Christopher |
+| `logstats.py` | `compute_stats`, `merge_incidents`, `to_datetime` | indicateurs, agrégation par minute, pics, incidents | Hugo |
+| `report.py` | `get_exit_code`, `build_report`, `to_text`, `write_report` | rapport JSON / texte (avec les incidents), code 0 ou 1 | Hugo |
 | `webhook.py` | `send_alert` | alerte par webhook, seulement avec `--alert` et s'il y a un pic | Christopher |
 | `.github/workflows/pipeline.yml` | aucune | fait les tests à chaque push | Christopher |
 | `logwatch.py` | `main` | relie les fichiers, code 2 en cas d'erreur | Hugo |
@@ -112,13 +110,15 @@ Rapport JSON (le rapport texte présente les mêmes informations de façon lisib
   "top_ips":   [ { "ip": "198.51.100.23", "requests": 912 } ],
   "top_paths": [ { "path": "/api/orders", "requests": 4021 } ],
   "peaks":     [ { "minute": "20/Nov/2026:02:07", "requests": 190, "rate_5xx": 0.18 } ],
+  "incidents": [ { "from": "20/Nov/2026:02:07", "to": "20/Nov/2026:02:07", "max_rate_5xx": 0.18 } ],
   "alert_sent": false,
   "exit_code": 1
 }
 ```
 
-_Valeurs d'exemple, pas un résultat mesuré._ `invalid_samples` contient au plus
-les 5 premières lignes invalides.
+_Valeurs d'exemple._ Le rapport réel produit sur les données de test est dans
+[reports/exemple_incident.json](../reports/exemple_incident.json).
+`invalid_samples` contient au plus les 5 premières lignes invalides.
 
 ## 6. Codes de sortie
 
@@ -137,9 +137,9 @@ les 5 premières lignes invalides.
 
 2. **Agrégation par minute avec la chaîne `20/Nov/2026:02:07` comme clé d'un dict,
    sans conversion en `datetime`.** C'est suffisant pour regrouper et détecter les
-   pics, plus simple et plus rapide qu'un parsing de date à chaque ligne. Le
-   parsing en `datetime` (avec fuseau) ne sera ajouté que pour les extensions
-   `--since` / `--until`.
+   pics, plus simple et plus rapide qu'un parsing de date à chaque ligne. La
+   conversion en `datetime` n'est faite que sur les minutes en pic, pour savoir
+   si deux pics se suivent (extension incidents).
 
 3. **(Choix à défendre) Échec du webhook → log ERROR mais code de sortie 1 conservé.**
    Le code de sortie décrit l'état du site (il y a un pic), pas la réussite de la
@@ -154,7 +154,7 @@ les 5 premières lignes invalides.
 - Les clés de minute sont des chaînes : pas de gestion des fuseaux horaires ni des
   changements d'heure ; l'ordre chronologique repose sur l'ordre du fichier.
 - Une minute avec moins de `min_requests` requêtes n'est jamais un pic, même à 100 % de 5xx.
-- Pas de lecture des logs rotés ni compressés dans le socle (extension prévue).
+- Pas de lecture des logs rotés ni compressés.
 - Pas de nouvelle tentative si le webhook échoue.
 - Le p95 suit la règle du sujet (`int(0.95 * len)`) : sur très peu de requêtes,
   il est égal au maximum.

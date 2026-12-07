@@ -1,14 +1,12 @@
 import json
 
 
-# 1 s'il y a au moins un pic, sinon 0
 def get_exit_code(stats):
     if len(stats["peaks"]) > 0:
         return 1
     return 0
 
 
-# Assemble le rapport au format du sujet
 def build_report(source, parse_stats, stats, alert_sent, exit_code):
     report = {
         "tool": "logwatch",
@@ -29,7 +27,6 @@ def build_report(source, parse_stats, stats, alert_sent, exit_code):
     return report
 
 
-# Rapport lisible par un humain
 def to_text(report):
     text = "logwatch - " + report["source"] + "\n"
     text += "Lignes valides : " + str(report["lines"]["valid"]) + "\n"
@@ -65,7 +62,6 @@ def to_text(report):
     return text
 
 
-# Écrit le rapport dans un fichier si output est donné, sinon à l'écran
 def write_report(report, fmt, output):
     if fmt == "json":
         content = json.dumps(report, indent=2)

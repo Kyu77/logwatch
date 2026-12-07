@@ -6,9 +6,8 @@ venv/
 .env
 .env.*
 
-# Rapports produits en local (seul l'exemple final est versionné)
+# Rapports produits en local (seul l'exemple est versionné)
 reports/*
-!reports/.gitkeep
 !reports/exemple_incident.json
 
 # Configuration locale (on ne versionne que config.example.json)

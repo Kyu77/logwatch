@@ -13,7 +13,7 @@ import random
 import sys
 from pathlib import Path
 
-# --- Réglages : tout se modifie ici ------------------------------------------
+# Réglages du générateur
 DATA_DIR = Path("data")  # chemin relatif : lancer le script depuis la racine du dépôt
 SEED = 42                # graine : même graine = mêmes tirages = même fichier
 START_HOUR = 1           # le log commence à 01:30...
@@ -55,15 +55,8 @@ def build_ips():
     return ips
 
 
-def pick_status(rng, path, in_peak):
-    """Choisit le code HTTP d'une requête.
-
-    rng     : l'objet random.Random (utiliser rng.random(), jamais random.random())
-    path    : la route demandée, ex. "/api/payment"
-    in_peak : True si la requête tombe dans la minute du pic
-    Renvoie un int : 200, 404, 502...
-    """
-    
+def pick_status(rng, in_peak):
+    """Renvoie le code HTTP d'une requête : 502 fréquent pendant le pic, 500 rare sinon, 200 le reste du temps."""
     if in_peak and rng.random() < 0.3:
         return 502
     if rng.random() < 0.01:
@@ -84,7 +77,7 @@ def make_line(rng, ips, time, in_peak):
     else:
         method = "GET"
 
-    status = pick_status(rng, path, in_peak)
+    status = pick_status(rng, in_peak)
 
     url = path
     if path == "/api/orders" and rng.random() < 0.5:

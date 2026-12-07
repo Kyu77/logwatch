@@ -4,7 +4,7 @@ Outil en ligne de commande qui lit un log nginx, calcule la santé du site
 (volume, erreurs, top IP/routes, latences), détecte les minutes en pic d'erreurs
 5xx et peut prévenir l'astreinte par webhook.
 
-> Projet en cours — voir [docs/conception.md](docs/conception.md) pour la conception.
+Conception détaillée (flux, formats, choix techniques) : [docs/conception.md](docs/conception.md).
 
 ## Installation
 
@@ -12,10 +12,8 @@ Prérequis : Python 3.14.
 
 ```bash
 python -m venv venv
-# Windows
-venv\Scripts\activate
-# Linux / macOS
-source venv/bin/activate
+venv\Scripts\activate          # Windows
+source venv/bin/activate       # Linux / macOS
 
 pip install -r requirements.txt
 ```
@@ -30,7 +28,7 @@ pip install -r requirements.txt
 | `logstats.py` | calcule les indicateurs et détecte les pics |
 | `report.py` | produit le rapport JSON ou texte et le code de sortie |
 | `webhook.py` | envoie l'alerte à l'astreinte par webhook (uniquement avec `--alert` et s'il y a un pic) |
-| `.github/workflows/pipeline.yml` | pipeline CI : fait les tests à chaque push |
+| `.github/workflows/pipeline.yml` | CI : lance les tests de bout en bout à chaque push |
 | `logwatch.py` | point d'entrée : relie tous les fichiers (`main()`) |
 
 ## Utilisation
@@ -62,16 +60,17 @@ Top routes :
   / : 1550
 Pics :
   20/Nov/2026:02:07 : taux 5xx 0.336
+Incidents :
+  de 20/Nov/2026:02:07 à 20/Nov/2026:02:07 : taux 5xx max 0.336
 Code de sortie : 1
 ```
 
 Rapport JSON d'exemple produit sur les données de test :
 [reports/exemple_incident.json](reports/exemple_incident.json).
 
-Avec l'alerte (serveur simulé du fil rouge) :
+Avec l'alerte (voir [Variables d'environnement](#variables-denvironnement)) :
 
 ```bash
-export LOGWATCH_WEBHOOK_URL="http://127.0.0.1:8000/webhook"
 python logwatch.py data/incident.log --alert
 ```
 
@@ -92,13 +91,22 @@ Copier `config.example.json` en `logwatch.json` pour l'utiliser par défaut
 |---|---|
 | `LOGWATCH_WEBHOOK_URL` | URL du webhook d'alerte (obligatoire avec `--alert`, jamais commitée) |
 
-Elle se définit directement dans le terminal, avant de lancer l'outil (valable pour le terminal en cours) :
+Elle se définit dans le terminal avant de lancer l'outil, et ne vaut que pour ce terminal :
 
 ```bash
 export LOGWATCH_WEBHOOK_URL="https://..."          # Linux / macOS
 $env:LOGWATCH_WEBHOOK_URL = "https://..."          # PowerShell
 ```
 
+## Tests
+
+La CI (`.github/workflows/pipeline.yml`) lance l'outil à chaque push et vérifie :
+
+- `data/incident.log` → code 1 et le pic de `20/Nov/2026:02:07` dans le rapport JSON ;
+- `data/calme.log` → code 0 ;
+- un fichier absent → code 2.
+
+Le rapport JSON est gardé comme artefact du run.
 
 ## Codes de sortie
 
@@ -120,10 +128,10 @@ $env:LOGWATCH_WEBHOOK_URL = "https://..."          # PowerShell
 
 Ensemble : README, `docs/conception.md`, revue croisée du code, préparation de la soutenance.
 
-## Extensions
+## Extension réalisée
 
-- **Incidents** : les minutes en pic qui se suivent sont regroupées en un incident
-  (`from`, `to`, `max_rate_5xx`), dans la clé `incidents` du rapport.
+**Incidents** : les minutes en pic qui se suivent sont regroupées en un seul incident
+(`from`, `to`, `max_rate_5xx`), dans la clé `incidents` du rapport.
 
 ## Limites
 
